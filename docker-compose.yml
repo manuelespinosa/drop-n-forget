@@ -1,0 +1,14 @@
+services:
+  drop-n-forget:
+    build: .
+    image: drop-n-forget:local
+    container_name: drop-n-forget
+    restart: unless-stopped
+    ports:
+      - "3020:8000"
+    volumes:
+      - ./data:/data
+    env_file: .env
+    environment:
+      TZ: Europe/Madrid
+      DROPNFORGET_MAX_MB: "100"
