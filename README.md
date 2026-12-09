@@ -6,17 +6,25 @@ Everyone with the shared password sees **one list of all uploaded files** and ca
 
 Built as a lightweight alternative to university "consigna" services and to tools like PsiTransfer or PicoShare, which either have no shared listing or require admin accounts to see it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+  <img alt="drop-n-forget file list with upload zone, expiry selector and files with size, age and time left" src="docs/screenshot-light.png" width="800">
+</picture>
+
 > The web interface is in Spanish.
 
 ## Features
 
-- **Shared listing**: name, size, upload date, expiry date and download count for every file.
+- **Shared listing**: name, size, upload time, time left and download count for every file. Relative times ("hace 2 h", "en 6 d") show the exact date on hover, and files expiring within a day are highlighted.
+- **Drag-and-drop upload** with file name and size preview, a real progress bar, and a size check before sending.
 - **Optional per-file password** (stored with scrypt), required to download or delete that file.
 - **Expiry**: 1 day, 3 days or 1 week (default). Expired files and interrupted uploads are purged hourly.
 - **Single shared access password**: no accounts. Sessions last 30 days.
-- **Upload size limit** (100 MB by default), enforced before the file is written to disk and checked in the browser before sending.
+- **Upload size limit** (100 MB by default), also enforced on the server before the file is written to disk.
 - **Brute-force friction**: 1.5 s delay after every wrong password.
 - **Proxy-aware**: the session cookie is marked `Secure` when the request arrives over HTTPS (`X-Forwarded-Proto`), and still works over plain HTTP on a LAN.
+- **Light and dark themes** following the system setting, with a stacked layout on phones.
+- **No build step, no external assets**: the whole UI is server-rendered HTML with inline CSS and a few lines of vanilla JS. Pages are marked `noindex`.
 
 ## Quick start
 
