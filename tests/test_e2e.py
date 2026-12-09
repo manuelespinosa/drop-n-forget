@@ -20,7 +20,7 @@ def multipart(fields, fname, content):
     out += f"--{bnd}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{fname}\"\r\nContent-Type: application/octet-stream\r\n\r\n".encode() + content + b"\r\n" + f"--{bnd}--\r\n".encode()
     return out, {"Content-Type": f"multipart/form-data; boundary={bnd}"}
 def check(name, cond): print(("OK  " if cond else "FAIL"), name); assert cond
-s, h, b = req("GET", "/"); check("sin sesion muestra login", b"Entrar" in b and b"Subir" not in b)
+s, h, b = req("GET", "/"); check("sin sesion muestra login", b"action=/login" in b and b"action=/upload" not in b)
 d, hh = form({"password": "mala"}); s, h, b = req("POST", "/login", d, hh); check("login malo rechazado", b"incorrecta" in b)
 d, hh = form({"password": os.environ["DROPNFORGET_PASSWORD"]}); s, h, b = req("POST", "/login", d, hh)
 ck = h["set-cookie"].split(";")[0]; check("login ok da cookie", s == 303 and "dropnforget_session" in ck)
@@ -29,11 +29,11 @@ s, h, b = req("POST", "/upload", d, hh, ck); check("subida libre", s == 303 and 
 d, hh = multipart({"retention": "604800", "file_password": "s3creta"}, "privado.pdf", b"contenido privado")
 s, h, b = req("POST", "/upload", d, hh, ck); check("subida con contraseña", s == 303)
 s, h, b = req("GET", "/", cookie=ck); t = b.decode()
-check("listado muestra ambos y escapa html", "libre &lt;test&gt;.txt" in t and "privado.pdf" in t and "🔒" in t)
+check("listado muestra ambos y escapa html", "libre &lt;test&gt;.txt" in t and "privado.pdf" in t and "class=lock" in t)
 ids = re.findall(r"href='/d/([^']+)'>([^<]+)<", t); ids = {n: i for i, n in ids}
 s, h, b = req("GET", f"/d/{ids['libre &lt;test&gt;.txt']}", cookie=ck); check("descarga libre directa", b == b"hola libre" and "attachment" in h["content-disposition"])
 pid = ids["privado.pdf"]
-s, h, b = req("GET", f"/d/{pid}", cookie=ck); check("protegido pide contraseña", b"Contrase" in b and b"contenido privado" not in b)
+s, h, b = req("GET", f"/d/{pid}", cookie=ck); check("protegido pide contraseña", b"name=password" in b and b"contenido privado" not in b)
 d, hh = form({"password": "x"}); s, h, b = req("POST", f"/d/{pid}", d, hh, ck); check("contraseña de archivo mala", b"incorrecta" in b)
 d, hh = form({"password": "s3creta"}); s, h, b = req("POST", f"/d/{pid}", d, hh, ck); check("contraseña de archivo buena", b == b"contenido privado")
 s, h, b = req("GET", f"/d/{pid}"); check("descarga sin sesion bloqueada", s == 303 and b"contenido" not in b)
